@@ -3,20 +3,20 @@
 #include <bitset>
 
 
-namespace ApplesGame
+namespace Snake
 {
 	//-----------------------------------------------------------------------------------------------------------
 	void InitGame(Game& game)
 	{
-		assert(game.playerTexture.loadFromFile(RESOURCES_PATH + "\\Player.png") );
+		assert(game.headTexture.loadFromFile(RESOURCES_PATH + "Snake/Head.png") );
+		assert(game.bodyLineTexture.loadFromFile(RESOURCES_PATH + "Snake/BodyLine.png"));
+		assert(game.bodyTurnTexture.loadFromFile(RESOURCES_PATH + "Snake/BodyTurn.png"));
+		assert(game.tailTexture.loadFromFile(RESOURCES_PATH + "Snake/Tail.png"));
 		assert(game.appleTexture.loadFromFile(RESOURCES_PATH + "\\gameApple.png") );
 		assert(game.rockTexture.loadFromFile(RESOURCES_PATH + "\\Rock.png") );
 		assert(game.mainMenueTexture.loadFromFile(RESOURCES_PATH + "\\menuApple.png") );
-		assert(game.gameOverTexture.loadFromFile(RESOURCES_PATH + "\\gameOver.png") );
-		assert(game.winTexture.loadFromFile(RESOURCES_PATH + "\\win.png") );
 		assert(game.font.loadFromFile(RESOURCES_PATH + "Fonts/Roboto-Regular.ttf") );
 		assert(game.eatAppleWave.loadFromFile(RESOURCES_PATH + "AppleEat.wav") );
-		assert(game.winWave.loadFromFile(RESOURCES_PATH + "win.wav") );
 		assert(game.deathWave.loadFromFile(RESOURCES_PATH + "Death.wav") );
 		assert(game.introWave.loadFromFile(RESOURCES_PATH + "Intro.wav") );
 		assert(game.pauseWave.loadFromFile(RESOURCES_PATH + "Pause.wav") );
@@ -24,115 +24,31 @@ namespace ApplesGame
 		game.background.setSize(sf::Vector2f(SCREEN_WIDTH, SCREEN_HEIGHT) );
 		game.background.setFillColor(sf::Color::Black);
 		game.background.setPosition(0.f, 0.f);
-		game.difficulty = 0b000;
-		game.applesInGame = 10;
+		game.gameSettings = 0b11;
 		game.state = State::MainMenu;
 
-	}
-	//-----------------------------------------------------------------------------------------------------------
-	void InitRecordsList(Game& game)
-	{
-		int score = 0;
-		ParticipantString participantString;
+		InitGrid(game);
 
-		std::pair<std::string, int> tempList[RecordListLenght];
-
-		//Generate opponents score
-		for (int i = 0; i < RecordListLenght - 1; ++i)
-		{
-			score = rand() % MAX_OPPONENTS_SCORE  + 1;
-			tempList[i] = { OPPONENTS_NAMES[i], score };
-		}
-		//Added player in list
-		tempList[RecordListLenght - 1] = { PLAYER_NAME, 0 };
-
-		//Sort
-		std::sort(tempList, tempList + RecordListLenght, [](const std::pair<std::string, int>& a, const std::pair<std::string, int>& b)
-			{
-				return a.second > b.second;
-			});
-
-		//Add list map
-		for (int i = 0; i < RecordListLenght; i++)
-		{
-			participantString.participant = tempList[i].first;
-			participantString.score = tempList[i].second;
-			game.recordList[i] = participantString;
-		}
-	}
-	//-----------------------------------------------------------------------------------------------------------
-	void RefreshRecordList(Game& game)
-	{
-		int i = 0;
-		int j = 0;
-		ParticipantString tempList[RecordListLenght];
-		ParticipantString insertValue;
-
-		// Get values
-		for (const std::pair<int, ParticipantString> pair : game.recordList)
-		{
-			if (pair.second.participant == PLAYER_NAME)
-			{
-				tempList[i].participant = PLAYER_NAME;
-				tempList[i].score = game.numEatenApples;
-			}
-			else
-			{
-				tempList[i] = pair.second;
-			}
-			++i;
-		}
-
-		game.recordList.clear();
-
-		//Insertion sort
-		for (i = 1; i < RecordListLenght; ++i)
-		{
-			insertValue = tempList[i];
-			j = i - 1;
-
-			while (j >= 0 && tempList[j].score < insertValue.score)
-			{
-				tempList[j + 1] = tempList[j];
-				j = j - 1;
-			}
-			tempList[j + 1] = insertValue;
-		}
-
-		// Record list filling
-		for (i = 0; i < RecordListLenght; ++i)
-		{
-			game.recordList[i] = tempList[i];
-		}
 	}
 	//-----------------------------------------------------------------------------------------------------------
 	void StartGame(Game& game)
 	{
-		game.apples = std::unique_ptr<Apple[]>(new Apple[game.applesInGame]);
+		RemoveApple(game.specialApple, game);
+
 		game.rocks = std::unique_ptr<Rock[]>(new Rock[game.rocksInField]);
 
-		game.numEatenApples = 0;
+		InitSnake(game.player, game);
+		InitApple(game.simpleApple, game, Eat);
+
+		game.score = 0;
+		game.scoreAdded = int(game.difficulty) * 2;
 		game.rocksInField = 0;
-		game.applesInField = game.applesInGame;
 		game.state = State::InProgress;
-
-		InitPlayer(game.player, game);
-
-		for (int i = 0; i < game.applesInGame; ++i)
-		{
-			InitApple(game.apples[i], game);
-		}
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	void GameOver(Game& game)
+	void SetGameOver(Game& game)
 	{
-		RefreshRecordList(game);
 		game.state = State::GameOver;
-	}
-	//-----------------------------------------------------------------------------------------------------------
-	void Win(Game& game)
-	{
-		game.state = State::Win;
 	}
 	//-----------------------------------------------------------------------------------------------------------
 	void ExitFromGame(sf::RenderWindow& window)
@@ -140,184 +56,149 @@ namespace ApplesGame
 		window.close();
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	void EatApple(Game& game, int appleNumber)
+	void EatApple(Game& game, int appleIndex)
 	{
 		std::unique_ptr<Rock[]> newRocks;
-		std::unique_ptr<Apple[]> newApples;
-		int addedRocks = 0;
-		int tempArrayNum = 0;
+		const int addedRocks = 1;
+		RemoveIndexToEventMap(game, appleIndex);
+		InitApple(game.simpleApple, game, Eat);
+		PlaySound(game, game.audio.eat);
+		game.player.needAddSegment = true;
+		game.score += game.scoreAdded;
 
-		PlaySound(game.audio.eat);
+		// Added rocks in array 
+		newRocks = std::unique_ptr<Rock[]>(new Rock[game.rocksInField + addedRocks] );
+		std::copy(game.rocks.get(), game.rocks.get() + game.rocksInField, newRocks.get() );
 
-		//If activated eat all mode
-		if (game.difficulty & static_cast<uint32_t>(GameMode::EatAll))
+		++game.rocksInField;
+		InitRock(newRocks[game.rocksInField - 1], game);
+		game.rocks = std::move(newRocks);
+	}
+	//-----------------------------------------------------------------------------------------------------------
+	void EatSpecialApple(Game& game, int appleIndex, IndexEvents event)
+	{
+		PlaySound(game, game.audio.eat);
+		switch (event)
 		{
-			--game.applesInField;
-			newApples = std::unique_ptr <Apple[]>(new Apple[game.applesInField]);
-			for (int i = 0; i < game.applesInField + 1; ++i) {
-				if (i != appleNumber) 
-				{
-					newApples[tempArrayNum++] = std::move(game.apples[i]);
-				}
-			}
-
-			game.apples.reset(newApples.release());
-			++game.numEatenApples;
-		}
-		else
+		case ScoreUp:
 		{
-			game.apples[appleNumber].position = GetRandomPositionInScreen(SCREEN_WIDTH, SCREEN_HEIGHT);
-			++game.numEatenApples;
+			game.score += game.scoreAdded * 5;
+			break;
 		}
-
-		//If activated speed mode
-		if (game.difficulty & static_cast<uint32_t>(GameMode::SpeedUp) )
+		case Poison:
 		{
-			if (game.difficulty & static_cast<uint32_t>(GameMode::HardCore) )
-			{
-				game.player.speed += ACCELERATION * 3;
-			}
-			else
-			{
-				game.player.speed += ACCELERATION;
-			}
+			game.player.toEndDobleSpeedSteps = PENALTY_STEPS;
+			break;
 		}
-
-		//If activated rocks mode
-		if (game.difficulty & static_cast<uint32_t>(GameMode::RocksUp) )
+		case Disorient:
 		{
-			if (game.difficulty & static_cast<uint32_t>(GameMode::HardCore) )
-			{
-				addedRocks = 3;
-			}
-			else
-			{
-				addedRocks = 1;
-			}
-
-			// Added rocks in array 
-			newRocks = std::unique_ptr<Rock[]>(new Rock[game.rocksInField + addedRocks]);
-			std::copy(game.rocks.get(), game.rocks.get() + game.rocksInField, newRocks.get() );
-
-			for (int i = 0; i < addedRocks; ++i)
-			{
-				++game.rocksInField;
-				InitRock(newRocks[game.rocksInField - 1], game);
-			}
-			game.rocks = std::move(newRocks);
+			game.player.toEndDisorientationSteps = PENALTY_STEPS;
+			break;
 		}
+		}
+		RemoveApple(game.specialApple, game);
 	}
 	//-----------------------------------------------------------------------------------------------------------
 	void UpdateGame(Game& game, float deltaTime)
 	{
+		const int appleEventCount = 3;
 
-		// Find player collisions with apples
-		for (int i = 0; i < game.applesInGame; ++i)
+		if (!CheckIndexForFree(game, game.player.segments[0].index) )
 		{
-			if (IsCirclesCollide(game.player.position, PLAYER_SIZE / 2.0f, game.apples[i].position, APPLE_SIZE / 2.0f))
+			switch (GetEventMapValue(game, game.player.segments[0].index))
 			{
-				EatApple(game, i);
-
-				if (game.difficulty & static_cast<uint32_t>(GameMode::EatAll) && game.applesInField <= 0)
-				{
-					Win(game);
-				}
+			case Eat:
+			{
+				// Find player collisions with apples
+				EatApple(game, game.player.segments[0].index);
+				break;
+			}
+			case Body:
+			{
+				// Find player collisions with self
+				SetGameOver(game);
+				break;
+			}
+			case Wall:
+			{
+				// Find player collisions with rocks
+				SetGameOver(game);
+				break;
+			}
+			case ScoreUp:
+			{
+				// Find player collisions with apples
+				EatSpecialApple(game, game.player.segments[0].index, ScoreUp);
+				break;
+			}
+			case Poison:
+			{
+				// Find player collisions with self
+				EatSpecialApple(game, game.player.segments[0].index, Poison);
+				break;
+			}
+			case Disorient:
+			{
+				// Find player collisions with rocks
+				EatSpecialApple(game, game.player.segments[0].index, Disorient);
+				break;
+			}
 			}
 		}
-
-		// Find player collisions with rocks
-		for (int i = 0; i < game.rocksInField; ++i)
+		if (game.toSpecialAppleSpawn < SPETIAL_APPLE_TIME / game.difficulty)
 		{
-			if (IsRectanglesCollide(game.player.position, { PLAYER_SIZE, PLAYER_SIZE },
-					game.rocks[i].position, { ROCK_SIZE, ROCK_SIZE }))
+			game.toSpecialAppleSpawn += deltaTime;
+		}
+		else
+		{
+			game.toSpecialAppleSpawn = 0.0f;
+			game.isSpecialAppleInField = !game.isSpecialAppleInField;
+			if (game.isSpecialAppleInField)
 			{
-				GameOver(game);
+				InitApple(game.specialApple, game, static_cast<IndexEvents>((rand() % appleEventCount) + 1 ) );
+			}
+			else
+			{
+				RemoveApple(game.specialApple, game);
 			}
 		}
-
-		// Check screen borders collision
-		if (game.player.position.x - PLAYER_SIZE / 2.0f < 0.0f || game.player.position.x + PLAYER_SIZE / 2.0f > SCREEN_WIDTH ||
-			game.player.position.y - PLAYER_SIZE / 2.0f < 0.0f || game.player.position.y + PLAYER_SIZE / 2.0f > SCREEN_HEIGHT)
-		{
-			GameOver(game);
-		}
-
 	}
 	//-----------------------------------------------------------------------------------------------------------
 	void DrawGame(Game& game, sf::RenderWindow& window)
 	{
 		window.clear();
 		window.draw(game.background);
-		DrawPlayer(game.player, window);
-		for (int i = 0; i < game.applesInField; ++i)
+		DrawSnake(game.player, window);
+		DrawApple(game.simpleApple, window, game);
+		if (game.isSpecialAppleInField)
 		{
-			DrawApple(game.apples[i], window);
+			DrawApple(game.specialApple, window, game);
 		}
 		for (int i = 0; i < game.rocksInField; ++i)
 		{
 			DrawRock(game.rocks[i], window);
 		}
 		DrawGameUI(game, window);
+
 		window.display();
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	void ChangeGameMode(Game& game, GameMode gameMode)
+	void ChangeGameSettings(Game& game, SettingsMode settingMode)
 	{
 
-		// Set game difficult
-		if (game.difficulty & static_cast<uint32_t>(gameMode) )
+		// Set game settings
+		if (game.gameSettings & static_cast<uint32_t>(settingMode) )
 		{
-			game.difficulty &= ~static_cast<uint32_t>(gameMode);
+			game.gameSettings &= ~static_cast<uint32_t>(settingMode);
 		}
 		else
 		{
-			game.difficulty |= static_cast<uint32_t>(gameMode);
+			game.gameSettings |= static_cast<uint32_t>(settingMode);
 		}
-
-		// Change main menu buttons and text
-		if (game.difficulty & static_cast<uint32_t>(GameMode::EatAll))
-		{
-			SetButtonColor(game.ui.eatAllButton, sf::Color::Yellow);
-			SetTextColor(game.ui.eatAllText, sf::Color::Black);
-
-		}
-		else
-		{
-			SetButtonColor(game.ui.eatAllButton, sf::Color::Green);
-			SetTextColor(game.ui.eatAllText, sf::Color::White);
-		}
-
-		if (game.difficulty & static_cast<uint32_t>(GameMode::SpeedUp) )
-		{
-			SetButtonColor(game.ui.speedUpButton, sf::Color::Yellow);
-			SetTextColor(game.ui.speedUpText, sf::Color::Black);
-		}
-		else
-		{
-			SetButtonColor(game.ui.speedUpButton, sf::Color::Green);
-			SetTextColor(game.ui.speedUpText, sf::Color::White);
-		}
-
-		if (game.difficulty & static_cast<uint32_t>(GameMode::RocksUp) )
-		{
-			SetButtonColor(game.ui.rocksSpawnButton, sf::Color::Yellow);
-			SetTextColor(game.ui.rocksSpawnText, sf::Color::Black);
-		}
-		else
-		{
-			SetButtonColor(game.ui.rocksSpawnButton, sf::Color::Green);
-			SetTextColor(game.ui.rocksSpawnText, sf::Color::White);
-		}
-
-		if (game.difficulty & static_cast<uint32_t>(GameMode::HardCore) )
-		{
-			SetButtonColor(game.ui.xButton, sf::Color::Yellow);
-			SetTextColor(game.ui.xText, sf::Color::Black);
-		}
-		else
-		{
-			SetButtonColor(game.ui.xButton, sf::Color::Red);
-			SetTextColor(game.ui.xText, sf::Color::White);
-		}	
+	}
+	//-----------------------------------------------------------------------------------------------------------
+	void ChangeGameDifficulty(Game& game, GameDifficultyLevel difficulty)
+	{
+		game.difficulty = difficulty;
 	}
 }

@@ -3,17 +3,18 @@
 #include "Config.h"
 #include "Math.h"
 
-namespace ApplesGame
+namespace Snake
 {
 	struct Rock
 	{
-		Position2D position;
+		int index = 0;
 		sf::Sprite sprite;
+		bool isInGame = false;
 	};
 
 	struct Game;
 
-	void InitRock(Rock& rock, const Game& game);
+	void InitRock(Rock& rock, Game& game);
 	void DrawRock(Rock& rock, sf::RenderWindow& window);
 }
 

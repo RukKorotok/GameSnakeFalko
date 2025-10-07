@@ -1,9 +1,10 @@
 #pragma once
 
+#include <iostream>
 #include <unordered_map>
-#include <map>
 #include <memory>
 #include <algorithm>
+#include <vector>
 #include "SFML/Audio.hpp"
 #include "Config.h"
 #include "Math.h"
@@ -13,8 +14,9 @@
 #include "Rock.h"
 #include "Sound.h"
 #include "InputHandlers.h"
+#include "Grid.h"
 
-namespace ApplesGame
+namespace Snake
 {
 	enum class State
 	{
@@ -23,69 +25,64 @@ namespace ApplesGame
 		InProgress,
 		Paused,
 		GameOver,
-		ExitGame,
-		Win
+		ExitGame
 	};
 
-	enum class GameMode
+	enum class SettingsMode
 	{
-		SpeedUp = 1 << 0,
-		RocksUp = 1 << 1,
-		HardCore = 1 << 2,
-		EatAll = 1 << 3,
-	};
-
-	struct ParticipantString
-	{
-		std::string participant = "player";
-		int score = 0;
+		SoundOn = 1 << 0,
+		MusicOn = 1 << 1,
 	};
 
 	struct Game
 	{
 		// Game objects
 		UI ui;
-		Player player;
+		Snake player;
+		Grid grid;
+		sf::RenderWindow window;
+
+		float startTime = 0.0f;
+		int scoreAdded = 1;
 		int rocksInField = 0;
-		int applesInField = 0;
-		int applesInGame = 10;
-		std::unique_ptr<Apple[]> apples;
+		float toSpecialAppleSpawn = 0.0f;
+		bool isSpecialAppleInField = false;
+		Apple simpleApple;
+		Apple specialApple;
 		std::unique_ptr<Rock[]> rocks;
 
 		// Global game data
-		int numEatenApples = 0;
+		int score = 0;
 		State state = State::MainMenu;
-		uint32_t difficulty = 0b111;
+		uint32_t gameSettings = 0b11;
+		GameDifficultyLevel difficulty = Medium;
 		sf::RectangleShape background;
-		std::map<int, ParticipantString> recordList;
 
 		// Resources
 		sf::Font font;
-		sf::Texture playerTexture;
+		sf::Texture headTexture;
+		sf::Texture bodyLineTexture;
+		sf::Texture bodyTurnTexture;
+		sf::Texture tailTexture;
 		sf::Texture rockTexture;
 		sf::Texture appleTexture;
 		sf::Texture mainMenueTexture;
-		sf::Texture gameOverTexture;
-		sf::Texture winTexture;
 		sf::SoundBuffer eatAppleWave;
-		sf::SoundBuffer winWave;
 		sf::SoundBuffer deathWave;
 		sf::SoundBuffer introWave;
 		sf::SoundBuffer pauseWave;
 		Audio audio;
+
 	};
 
-	const int RecordListLenght = sizeof(OPPONENTS_NAMES) / sizeof(OPPONENTS_NAMES[0]) + 1;
-
 	void InitGame(Game& game);
-	void InitRecordsList(Game& game);
-	void RefreshRecordList(Game& game);
 	void StartGame(Game& game);
-	void GameOver(Game& game);
-	void Win(Game& game);
+	void SetGameOver(Game& game);
 	void ExitFromGame(sf::RenderWindow& window);
-	void EatApple(Game& game, int appleNumber);
+	void EatApple(Game& game, int appleIndex);
+	void EatSpecialApple(Game& game, int appleIndex, IndexEvents event);
 	void UpdateGame(Game& game, float deltaTime);
 	void DrawGame(Game& game, sf::RenderWindow& window);
-	void ChangeGameMode(Game& game, GameMode gameMode);
+	void ChangeGameSettings(Game& game, SettingsMode settingMode);
+	void ChangeGameDifficulty(Game& game, GameDifficultyLevel difficulty);
 }

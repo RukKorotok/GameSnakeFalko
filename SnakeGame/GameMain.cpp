@@ -7,7 +7,7 @@
 //-----------------------------------------------------------------------------------------------------------
 int main()
 {
-	using namespace ApplesGame;
+	using namespace Snake;
 
 	bool isKeysPressed = false;
 	sf::Keyboard::Key pressedKey = sf::Keyboard::Unknown;
@@ -17,10 +17,11 @@ int main()
 	sf::Event event;
 
 	// Init window
-	sf::RenderWindow window(sf::VideoMode(SCREEN_WIDTH, SCREEN_HEIGHT), "Apples game!");
+	sf::RenderWindow window(sf::VideoMode(SCREEN_WIDTH, SCREEN_HEIGHT), "Snake game!");
 
 	// Game initialization
 	Game game;
+
 	InitGame(game);
 	InitRecordsList(game);
 	InitUI(game.ui, game);
@@ -49,11 +50,6 @@ int main()
 				window.close();
 				break;
 			}
-			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) 
-			{
-				window.close();
-				break;
-			}
 			if (event.type == sf::Event::KeyPressed)
 			{
 				pressedKey = event.key.code;
@@ -72,13 +68,13 @@ int main()
 		{
 			if (currentState != game.state)
 			{
-				DrawMainMenu(game.ui, window);
-				PlaySound(game.audio.intro);
+				DrawMainMenu(game, window);
+				PlaySound(game, game.audio.intro);
 				currentState = game.state;
 			}
-			if (HandlerInputMainMenu(game, isKeysPressed))
+			if (HandlerInputMenu(game, isKeysPressed))
 			{
-				DrawMainMenu(game.ui, window);
+				DrawMainMenu(game, window);
 				isKeysPressed = true;
 			}
 
@@ -87,58 +83,55 @@ int main()
 		case State::InProgress:
 		{
 			currentState = game.state;
-			HandleInputDirection(game);
-			SetPlayerPosition(game.player, deltaTime);
+			HandleInputInGame(game);
 			UpdateGame(game, deltaTime);
+			RefreshSnake(game, deltaTime);
 			DrawGame(game, window);
-
-			if (HandlerInputPause(game, isKeysPressed) )
-			{
-				isKeysPressed = true;
-			}
 			break;
 		}
 		case State::Paused:
 		{
 			if (currentState != game.state)
 			{
-				RefreshRecordList(game);
-				DrawPause(game.ui, window);
-				DrawRecordList(game, game.ui, window);
-				PlaySound(game.audio.pause);
+				DrawPauseMenu(game, window);
+				PlaySound(game, game.audio.pause);
 				currentState = game.state;
 			}
- 			if (HandlerInputPause(game, isKeysPressed) )
+			if (HandlerInputPause(game, isKeysPressed))
 			{
 				isKeysPressed = true;
+				DrawGame(game, window);
+				DrawPauseMenu(game, window);
 			}
 			break;
 		}
 		case State::GameOver:
 		{
+			CleareEventMap(game);
+			RemoveSnake(game);
+
 			if (currentState != game.state)
 			{
-				DrawGameOver(game.ui, window);
-				DrawRecordList(game, game.ui, window);
-				PlaySound(game.audio.death);
+				if (IsSetNewRecord(game))
+				{
+					game.ui.menuStack.push({ MenuStates::SetName, POP_MENU_WITH_CHOICE, sizeof(POP_MENU_WITH_CHOICE) / sizeof(POP_MENU_WITH_CHOICE[0] ), 0 } );
+					game.ui.menuPointer = 0;
+					RefreshRecordList(game);
+				}
+				else
+				{
+					game.ui.menuStack.push({ MenuStates::GameOver, GAME_OVER_ITEMS, sizeof(GAME_OVER_ITEMS) / sizeof(GAME_OVER_ITEMS[0]), 0 } );
+					game.ui.menuPointer = 0;
+				}
+				DrawGameOverMenu(game, window);
+				PlaySound(game, game.audio.death);
 				currentState = game.state;
 			}
-
-			GameOver(game);
-			HandleInputOnGameStoped(game);
-
-			break;
-		}
-		case State::Win:
-		{
-			if (currentState != game.state)
+			if (HandleInputOnGameEnded(game, isKeysPressed, event) )
 			{
-				DrawWin(game.ui, window);
-				PlaySound(game.audio.win);
-				currentState = game.state;
+				isKeysPressed = true;
+				DrawGameOverMenu(game, window);
 			}
-			Win(game);
-			HandleInputOnGameStoped(game);
 			break;
 		}
 		case State::ExitGame:

@@ -1,21 +1,32 @@
 #include "Rock.h"
 #include "Game.h"
 
-namespace ApplesGame
+namespace Snake
 {
 
 	//-----------------------------------------------------------------------------------------------------------
-	void InitRock(Rock& rock, const Game& game)
+	void InitRock(Rock& rock, Game& game)
 	{
-		rock.position = GetRandomPositionInScreen(SCREEN_WIDTH, SCREEN_HEIGHT);
+		// get index
+		int currentIndex = 0;
+		currentIndex = GetRandomIndex(game.grid.maxIndex);
+		while (!CheckIndexForFree(game, currentIndex))
+		{
+			currentIndex = GetRandomIndex(game.grid.maxIndex);
+		}
+
+		//set to map
+		AddIndexToEventMap(game, currentIndex, IndexEvents::Wall);
+		rock.index = currentIndex;
+
 		rock.sprite.setTexture(game.rockTexture);
-		SetSpriteSize(rock.sprite, ROCK_SIZE, ROCK_SIZE);
+		SetSpriteSize(rock.sprite, CELL_SIZE, CELL_SIZE);
 		SetSpriteRelativeOrigin(rock.sprite, 0.5f, 0.5f);
+		rock.sprite.setPosition(GetPositionFromIndex(game, currentIndex).x, GetPositionFromIndex(game, currentIndex).y);
 	}
 	//-----------------------------------------------------------------------------------------------------------
 	void DrawRock(Rock& rock, sf::RenderWindow& window)
 	{
-		rock.sprite.setPosition(rock.position.x, rock.position.y);
 		window.draw(rock.sprite);
 	}
 }

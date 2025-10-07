@@ -1,28 +1,45 @@
 #include "Sound.h"
 #include "Game.h"
 
-namespace ApplesGame
+namespace Snake
 {
 
 	//------------------------------------------------------------------------------------------------------------
 	void InitSound(Audio& sound, const Game& game)
 	{
-		sound.eat.setBuffer(game.eatAppleWave);
-		sound.win.setBuffer(game.winWave);
-		sound.death.setBuffer(game.deathWave);
-		sound.intro.setBuffer(game.introWave);
-		sound.pause.setBuffer(game.pauseWave);
+		sound.eat.first.setBuffer(game.eatAppleWave);
+		sound.eat.second = Sound;
+		sound.pause.first.setBuffer(game.pauseWave);
+		sound.pause.second = Sound;
+		sound.death.first.setBuffer(game.deathWave);
+		sound.death.second = Sound;
+		sound.intro.first.setBuffer(game.introWave);
+		sound.intro.second = Music;
 	}
-
 	//------------------------------------------------------------------------------------------------------------
-	void PlaySound(sf::Sound& sound)
+	void PlaySound(const Game& game, std::pair<sf::Sound, SoundType>& sound)
 	{
-		sound.play();
+		switch (sound.second)
+		{
+		case Sound:
+		{
+			if (game.gameSettings & static_cast<uint32_t>(SettingsMode::SoundOn))
+			{
+				sound.first.play();
+			}
+		}
+		case Music:
+		{
+			if (game.gameSettings & static_cast<uint32_t>(SettingsMode::MusicOn))
+			{
+				sound.first.play();
+			}
+		}
+		}
 	}
-
 	//-----------------------------------------------------------------------------------------------------------
-	void StopSound(sf::Sound& sound)
+	void StopSound(std::pair<sf::Sound, SoundType>& sound)
 	{
-		sound.stop();
+		sound.first.stop();
 	}
 }

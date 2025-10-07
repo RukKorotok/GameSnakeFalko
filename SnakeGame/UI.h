@@ -1,59 +1,74 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <stack>
 #include "Config.h"
 #include "Math.h"
 
-namespace ApplesGame
+namespace Snake
 {
-	const float BUTTON_WIDTH = 170.0f;
-	const float BUTTON_HEIGHT = 30.0f;
+
+	struct ParticipantString
+	{
+		std::string participant = "player";
+		int score = 0;
+		sf::Text listText;
+	};
+
+	struct MenuStateInfo
+	{
+		MenuStates state;
+		const std::pair<std::string, UIEvents>* menuItems;
+
+		int pointsCount = 0;
+		int previewPointer = 0;
+	};
 
 	struct UI
 	{
-		Position2D position;
+		sf::Vector2f position;
 		Direction direction = Direction::Right;
 		sf::Sprite mainMenuSprite;
-		sf::Sprite gameOverSprite;
-		sf::Sprite winSprite;
+
 		sf::Text gameText;
 		sf::Text timeInGameText;
-		sf::Text gameOverText;
 		sf::Text pauseText;
-		sf::Text helpText;
-		sf::Text upAppleText;
-		sf::Text downAppleText;
-		sf::Text startText;
-		sf::Text eatAllText;
-		sf::Text speedUpText;
-		sf::Text rocksSpawnText;
-		sf::Text xText;
-		sf::Text applesInGame;
-		sf::Text recordList[sizeof(OPPONENTS_NAMES) / sizeof(OPPONENTS_NAMES[0]) + 1];
-		sf::RectangleShape upAppleButton;
-		sf::RectangleShape downAppleButton;
-		sf::RectangleShape startButton;
-		sf::RectangleShape eatAllButton;
-		sf::RectangleShape speedUpButton;
-		sf::RectangleShape rocksSpawnButton;
-		sf::RectangleShape xButton;
+		sf::Text menuTitleText;
+		sf::Text menuPointsTexts[MENU_POINTS_MAX_SIZE];
+		sf::Text popMenuText[POP_MENU_POINTS_MAX_SIZE];
+		sf::Text nameInputText;
+		std::map<int, ParticipantString> recordListText;
+
+		sf::RectangleShape checkboxesFraims[MENU_POINTS_MAX_SIZE];
+		sf::RectangleShape checkboxes[MENU_POINTS_MAX_SIZE];
+		sf::RectangleShape popUpBackground;
+
+		std::stack<MenuStateInfo> menuStack;
+		int menuPointer = 0;
+		bool drawPopUpMenu = false;
+		UIEvents popMenuAction;
+		std::string inputString;
 	};
+
+	const float CHECKBOX_SIZE = 25.0f;
+	const float SUB_MENU_INDENTATION = SCREEN_WIDTH * 0.6f;
 
 	struct Game;
 
 	void InitSprite(sf::Sprite& sprite, const sf::Texture& texture, float heightMulty, float widthMulty);
-	void InitButton(sf::RectangleShape& button, const sf::Color& color, float heightMulty, float widthMulty);
+	void InitShape(sf::RectangleShape& shape, float shapeSizeX, float shapeSizeY, float sizeMulty, const sf::Color& color, float height, float width);
 	void InitText(sf::Text& text, const sf::Font& font, const std::string title, const sf::Color& color, const float height, const float width);
+	void InitRecordsList(Game& game);
+	void RefreshRecordList(Game& game);
+	bool IsSetNewRecord(Game& game);
 
 	void InitUI(UI& ui, const Game& game);
-	void DrawMainMenu(UI& ui, sf::RenderWindow& window);
-	void DrawPause(UI& ui, sf::RenderWindow& window);
-	void DrawGameOver(UI& ui, sf::RenderWindow& window);
-	void DrawWin(UI& ui, sf::RenderWindow& window);
+	void DrawMainMenu(Game& game, sf::RenderWindow& window);
+	void DrawPauseMenu(Game& game, sf::RenderWindow& window);
+	void DrawGameOverMenu(Game& game, sf::RenderWindow& window);
 	void DrawGameUI(Game& game, sf::RenderWindow& window);
-	void DrawRecordList(Game& game, UI& ui, sf::RenderWindow& window);
 
 	void SetStringInText(sf::Text& text, std::string string);
-	void SetButtonColor(sf::RectangleShape& button, const sf::Color& color);
+	void SetShapeColor(sf::RectangleShape& shape, const sf::Color& color);
 	void SetTextColor(sf::Text& text, const sf::Color& color);
 }
