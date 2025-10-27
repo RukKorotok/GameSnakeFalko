@@ -9,80 +9,67 @@
 #include "Config.h"
 #include "Math.h"
 #include "UI.h"
-#include "Player.h"
-#include "Apple.h"
+#include "Base.h"
+#include "Ball.h"
+#include "Block.h"
 #include "Rock.h"
 #include "Sound.h"
 #include "InputHandlers.h"
-#include "Grid.h"
+#include "GridManager.h"
 
-namespace Snake
+namespace Arkanoid
 {
-	enum class State
+	enum State
 	{
 		Undefined = 0,
-		MainMenu,
+		InMenu,
 		InProgress,
 		Paused,
 		GameOver,
 		ExitGame
 	};
 
-	enum class SettingsMode
+	enum SettingsMode
 	{
 		SoundOn = 1 << 0,
 		MusicOn = 1 << 1,
 	};
 
-	struct Game
+	class  Game
 	{
-		// Game objects
-		UI ui;
-		Snake player;
-		Grid grid;
-		sf::RenderWindow window;
+	public:
 
-		float startTime = 0.0f;
-		int scoreAdded = 1;
-		int rocksInField = 0;
-		float toSpecialAppleSpawn = 0.0f;
-		bool isSpecialAppleInField = false;
-		Apple simpleApple;
-		Apple specialApple;
-		std::unique_ptr<Rock[]> rocks;
+		static Game& GetInstance()
+		{
+			static Game game;
+			return game;
+		}
 
-		// Global game data
-		int score = 0;
-		State state = State::MainMenu;
-		uint32_t gameSettings = 0b11;
-		GameDifficultyLevel difficulty = Medium;
-		sf::RectangleShape background;
+		void StartGame();
+		void UpdateGame(float deltaTime);
+		State GetState();
+		void SetState(State state);
+		void SetGameOver();
+		void ExitFromGame(sf::RenderWindow& window);
+		void DrawGame(sf::RenderWindow& window);
+		void ChangeGameSettings(SettingsMode settingMode);
+		void ChangeGameDifficulty(GameDifficultyLevel difficulty);
+		int GetScore();
+		uint32_t GetSetings();
+		GameDifficultyLevel GetDifficultyLevel();
 
-		// Resources
-		sf::Font font;
-		sf::Texture headTexture;
-		sf::Texture bodyLineTexture;
-		sf::Texture bodyTurnTexture;
-		sf::Texture tailTexture;
-		sf::Texture rockTexture;
-		sf::Texture appleTexture;
-		sf::Texture mainMenueTexture;
-		sf::SoundBuffer eatAppleWave;
-		sf::SoundBuffer deathWave;
-		sf::SoundBuffer introWave;
-		sf::SoundBuffer pauseWave;
-		Audio audio;
+	private:
+		Game();
+		~Game() {}
 
+		Game(Game const&) = delete;
+		Game& operator = (Game const&) = delete;
+
+		int m_currentScore = 0;
+		float m_tartTime = 0.0f;
+		int m_scoreAdded = 1;
+		State m_state = State::InMenu;
+		uint32_t m_settings = 0b11;
+		GameDifficultyLevel m_difficulty = Medium;
 	};
-
-	void InitGame(Game& game);
-	void StartGame(Game& game);
-	void SetGameOver(Game& game);
-	void ExitFromGame(sf::RenderWindow& window);
-	void EatApple(Game& game, int appleIndex);
-	void EatSpecialApple(Game& game, int appleIndex, IndexEvents event);
-	void UpdateGame(Game& game, float deltaTime);
-	void DrawGame(Game& game, sf::RenderWindow& window);
-	void ChangeGameSettings(Game& game, SettingsMode settingMode);
-	void ChangeGameDifficulty(Game& game, GameDifficultyLevel difficulty);
 }

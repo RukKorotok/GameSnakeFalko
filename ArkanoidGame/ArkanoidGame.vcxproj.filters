@@ -10,13 +10,13 @@
     <ClCompile Include="GameMain.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
-    <ClCompile Include="Player.cpp">
+    <ClCompile Include="Base.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="Math.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
-    <ClCompile Include="Apple.cpp">
+    <ClCompile Include="Block.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="Rock.cpp">
@@ -34,12 +34,15 @@
     <ClCompile Include="InputHandlers.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
-    <ClCompile Include="Grid.cpp">
+    <ClCompile Include="GridManager.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Ball.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Player.h">
+    <ClInclude Include="Base.h">
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="Math.h">
@@ -48,7 +51,7 @@
     <ClInclude Include="Config.h">
       <Filter>Sources</Filter>
     </ClInclude>
-    <ClInclude Include="Apple.h">
+    <ClInclude Include="Block.h">
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="Rock.h">
@@ -66,7 +69,10 @@
     <ClInclude Include="InputHandlers.h">
       <Filter>Sources</Filter>
     </ClInclude>
-    <ClInclude Include="Grid.h">
+    <ClInclude Include="GridManager.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="Ball.h">
       <Filter>Sources</Filter>
     </ClInclude>
   </ItemGroup>

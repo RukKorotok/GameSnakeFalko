@@ -1,45 +1,99 @@
 #include "Sound.h"
 #include "Game.h"
 
-namespace Snake
+namespace Arkanoid
 {
 
 	//------------------------------------------------------------------------------------------------------------
-	void InitSound(Audio& sound, const Game& game)
+	void Audio::InitAudio()
 	{
-		sound.eat.first.setBuffer(game.eatAppleWave);
-		sound.eat.second = Sound;
-		sound.pause.first.setBuffer(game.pauseWave);
-		sound.pause.second = Sound;
-		sound.death.first.setBuffer(game.deathWave);
-		sound.death.second = Sound;
-		sound.intro.first.setBuffer(game.introWave);
-		sound.intro.second = Music;
+
+		assert(m_hitWave.loadFromFile(RESOURCES_PATH + "Hit.wav"));
+		assert(m_deathWave.loadFromFile(RESOURCES_PATH + "Death.wav"));
+		assert(m_introWave.loadFromFile(RESOURCES_PATH + "Intro.wav"));
+		assert(m_pauseWave.loadFromFile(RESOURCES_PATH + "Pause.wav"));
+
+		m_hit.first.setBuffer(m_hitWave);
+		m_hit.second = Sound;
+		m_pause.first.setBuffer(m_pauseWave);
+		m_pause.second = Sound;
+		m_death.first.setBuffer(m_deathWave);
+		m_death.second = Sound;
+		m_intro.first.setBuffer(m_introWave);
+		m_intro.second = Music;
 	}
 	//------------------------------------------------------------------------------------------------------------
-	void PlaySound(const Game& game, std::pair<sf::Sound, SoundType>& sound)
+	void Audio::PlaySound(SoundFile sound)
 	{
-		switch (sound.second)
+		std::pair<sf::Sound, SoundType> playedSound;
+
+		switch (sound)
+		{
+		case HitSound:
+		{
+			playedSound = m_hit;
+			break;
+		}
+		case DeathSound:
+		{
+			playedSound = m_death;
+			break;
+		}
+		case IntroSound:
+		{
+			playedSound = m_intro;
+			break;
+		}
+		case PauseSound:
+		{
+			playedSound = m_pause;
+			break;
+		}
+		}
+
+		switch (playedSound.second)
 		{
 		case Sound:
 		{
-			if (game.gameSettings & static_cast<uint32_t>(SettingsMode::SoundOn))
+			if (Game::GetInstance().GetSetings() & static_cast<uint32_t>(SettingsMode::SoundOn))
 			{
-				sound.first.play();
+				playedSound.first.play();
 			}
 		}
 		case Music:
 		{
-			if (game.gameSettings & static_cast<uint32_t>(SettingsMode::MusicOn))
+			if (Game::GetInstance().GetSetings() & static_cast<uint32_t>(SettingsMode::MusicOn))
 			{
-				sound.first.play();
+				playedSound.first.play();
 			}
 		}
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	void StopSound(std::pair<sf::Sound, SoundType>& sound)
+	void Audio::StopSound(SoundFile sound)
 	{
-		sound.first.stop();
+		switch (sound)
+		{
+		case HitSound:
+		{
+			m_hit.first.stop();
+			break;
+		}
+		case DeathSound:
+		{
+			m_death.first.stop();
+			break;
+		}
+		case IntroSound:
+		{
+			m_intro.first.stop();
+			break;
+		}
+		case PauseSound:
+		{
+			m_pause.first.stop();
+			break;
+		}
+		}
 	}
 }

@@ -3,18 +3,20 @@
 #include "Config.h"
 #include "Math.h"
 
-namespace Snake
+namespace Arkanoid
 {
-	struct Rock
+	class Game;
+
+	class Rock
 	{
-		int index = 0;
-		sf::Sprite sprite;
-		bool isInGame = false;
+	public:
+		Rock(Rock& rock, Game& game);
+		void DrawRock(sf::RenderWindow& window);
+	private:
+
+		int m_index = 0;
+		sf::Texture m_texture;
+		sf::Sprite m_sprite;
 	};
-
-	struct Game;
-
-	void InitRock(Rock& rock, Game& game);
-	void DrawRock(Rock& rock, sf::RenderWindow& window);
 }
 

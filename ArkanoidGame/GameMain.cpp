@@ -7,8 +7,7 @@
 //-----------------------------------------------------------------------------------------------------------
 int main()
 {
-	using namespace Snake;
-
+	using namespace Arkanoid;
 	bool isKeysPressed = false;
 	sf::Keyboard::Key pressedKey = sf::Keyboard::Unknown;
 	State currentState = State::Undefined;
@@ -20,12 +19,8 @@ int main()
 	sf::RenderWindow window(sf::VideoMode(SCREEN_WIDTH, SCREEN_HEIGHT), "Snake game!");
 
 	// Game initialization
-	Game game;
-
-	InitGame(game);
-	InitRecordsList(game);
-	InitUI(game.ui, game);
-	InitSound(game.audio, game);
+	UI::GetInstance().InitRecordsList();
+	Audio::GetInstance().InitAudio();
 	
 	// Init game clocks
 	sf::Clock gameClock;
@@ -62,19 +57,19 @@ int main()
 		}
 
 		// Check game states
-		switch (game.state)
+		switch (Game::GetInstance().GetState())
 		{
-		case State::MainMenu:
+		case State::InMenu:
 		{
-			if (currentState != game.state)
+			if (currentState != Game::GetInstance().GetState())
 			{
-				DrawMainMenu(game, window);
-				PlaySound(game, game.audio.intro);
-				currentState = game.state;
+				UI::GetInstance().DrawMenu(window);
+				Audio::GetInstance().PlaySound(SoundFile::IntroSound);
+				currentState = Game::GetInstance().GetState();
 			}
-			if (HandlerInputMenu(game, isKeysPressed))
+			if (InputHandler::GetInstance().HandlerInputMenu(isKeysPressed))
 			{
-				DrawMainMenu(game, window);
+				UI::GetInstance().DrawMenu(window);
 				isKeysPressed = true;
 			}
 
@@ -82,61 +77,53 @@ int main()
 		}
 		case State::InProgress:
 		{
-			currentState = game.state;
-			HandleInputInGame(game);
-			UpdateGame(game, deltaTime);
-			RefreshSnake(game, deltaTime);
-			DrawGame(game, window);
+			currentState = Game::GetInstance().GetState();
+			InputHandler::GetInstance().HandleInputInGame(float(sf::Mouse::getPosition(window).x) );
+			Game::GetInstance().UpdateGame(deltaTime);
+			Ball::GetInstance().UpdateBall(deltaTime);
+			Game::GetInstance().DrawGame(window);
 			break;
 		}
 		case State::Paused:
 		{
-			if (currentState != game.state)
+			if (currentState != Game::GetInstance().GetState())
 			{
-				DrawPauseMenu(game, window);
-				PlaySound(game, game.audio.pause);
-				currentState = game.state;
+				Audio::GetInstance().PlaySound(SoundFile::PauseSound);
+				currentState = Game::GetInstance().GetState();
 			}
-			if (HandlerInputPause(game, isKeysPressed))
+			if (InputHandler::GetInstance().HandlerInputMenu(isKeysPressed))
 			{
 				isKeysPressed = true;
-				DrawGame(game, window);
-				DrawPauseMenu(game, window);
+				Game::GetInstance().DrawGame(window);
 			}
 			break;
 		}
 		case State::GameOver:
 		{
-			CleareEventMap(game);
-			RemoveSnake(game);
+			GridManager::GetInstance().CleareEventMap();
 
-			if (currentState != game.state)
+			if (currentState != Game::GetInstance().GetState())
 			{
-				if (IsSetNewRecord(game))
+				if (UI::GetInstance().IsSetNewRecord(Game::GetInstance()))
 				{
-					game.ui.menuStack.push({ MenuStates::SetName, POP_MENU_WITH_CHOICE, sizeof(POP_MENU_WITH_CHOICE) / sizeof(POP_MENU_WITH_CHOICE[0] ), 0 } );
-					game.ui.menuPointer = 0;
-					RefreshRecordList(game);
+					UI::GetInstance().RefreshRecordList(Game::GetInstance());
 				}
 				else
 				{
-					game.ui.menuStack.push({ MenuStates::GameOver, GAME_OVER_ITEMS, sizeof(GAME_OVER_ITEMS) / sizeof(GAME_OVER_ITEMS[0]), 0 } );
-					game.ui.menuPointer = 0;
+
 				}
-				DrawGameOverMenu(game, window);
-				PlaySound(game, game.audio.death);
-				currentState = game.state;
+				Audio::GetInstance().PlaySound(SoundFile::DeathSound);
+				currentState = Game::GetInstance().GetState();
 			}
-			if (HandleInputOnGameEnded(game, isKeysPressed, event) )
+			if (InputHandler::GetInstance().HandlerInputMenu(isKeysPressed))
 			{
 				isKeysPressed = true;
-				DrawGameOverMenu(game, window);
 			}
 			break;
 		}
 		case State::ExitGame:
 		{
-			ExitFromGame(window);
+			Game::GetInstance().ExitFromGame(window);
 			break;
 		}
 		}

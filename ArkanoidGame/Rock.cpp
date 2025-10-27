@@ -1,32 +1,34 @@
 #include "Rock.h"
 #include "Game.h"
 
-namespace Snake
+namespace Arkanoid
 {
 
 	//-----------------------------------------------------------------------------------------------------------
-	void InitRock(Rock& rock, Game& game)
+	Rock::Rock(Rock& rock, Game& game)
 	{
+		assert(m_texture.loadFromFile(RESOURCES_PATH + "PlatformMiddle.png"));
+
 		// get index
 		int currentIndex = 0;
-		currentIndex = GetRandomIndex(game.grid.maxIndex);
-		while (!CheckIndexForFree(game, currentIndex))
+		currentIndex = GridManager::GetInstance().GetRandomIndex();
+		while (!GridManager::GetInstance().CheckIndexForFree(game, currentIndex))
 		{
-			currentIndex = GetRandomIndex(game.grid.maxIndex);
+			currentIndex = GridManager::GetInstance().GetRandomIndex();
 		}
 
 		//set to map
-		AddIndexToEventMap(game, currentIndex, IndexEvents::Wall);
-		rock.index = currentIndex;
+		GridManager::GetInstance().AddIndexToEventMap(game, currentIndex, IndexEvents::Wall);
+		m_index = currentIndex;
 
-		rock.sprite.setTexture(game.rockTexture);
-		SetSpriteSize(rock.sprite, CELL_SIZE, CELL_SIZE);
-		SetSpriteRelativeOrigin(rock.sprite, 0.5f, 0.5f);
-		rock.sprite.setPosition(GetPositionFromIndex(game, currentIndex).x, GetPositionFromIndex(game, currentIndex).y);
+		m_sprite.setTexture(m_texture);
+		Math::GetInstance().SetSpriteSize(m_sprite, CELL_SIZE, CELL_SIZE);
+		Math::GetInstance().SetSpriteRelativeOrigin(m_sprite, 0.5f, 0.5f);
+		m_sprite.setPosition(GridManager::GetInstance().GetPositionFromIndex(game, currentIndex).x, GridManager::GetInstance().GetPositionFromIndex(game, currentIndex).y);
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	void DrawRock(Rock& rock, sf::RenderWindow& window)
+	void Rock::DrawRock(sf::RenderWindow& window)
 	{
-		window.draw(rock.sprite);
+		window.draw(m_sprite);
 	}
 }

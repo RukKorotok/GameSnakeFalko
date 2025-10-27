@@ -2,9 +2,10 @@
 
 #include <string>
 #include <map>
+#include <cassert>
 #include "SFML/Graphics.hpp"
 
-namespace Snake
+namespace Arkanoid
 {	
 	enum MenuStates
 	{
@@ -14,10 +15,11 @@ namespace Snake
 		Settings,
 		Pause,
 		SetName,
-		GameOver
+		Death,
+		Accept
 	};
 
-	enum UIEvents
+	enum MenuEvents
 	{
 		GameStart = 0,
 		GoBack,
@@ -36,7 +38,6 @@ namespace Snake
 		AcceptSubMenu,
 		OpenSubMenu,
 		OpenRecordList,
-		ClosePopUpMenu
 	};
 
 	enum GameDifficultyLevel
@@ -48,6 +49,18 @@ namespace Snake
 		Hard
 	};
 
+	struct MenuItem 
+	{
+		MenuEvents event;
+		sf::String menuPointTitle;
+		bool isHaveCheckBox;
+	};
+
+	struct MenuItemsList
+	{
+		std::string title;
+		std::vector <MenuItem> items;
+	};
 	// Resources path
 	const std::string RESOURCES_PATH = "Resources/";
 
@@ -56,49 +69,6 @@ namespace Snake
 	const int POP_MENU_POINTS_MAX_SIZE = 2;
 	const std::string SCORE_TITLE = "Score: ";
 	const std::string INPUT_TITLE = "Inter name: ";
-	const std::pair<std::string, UIEvents> MAIN_MENU_ITEMS[] = {
-		{"Start game", GameStart},
-		{"Difficulty level", GoToDifficultyLevel},
-		{"Records list", OpenRecordList},
-		{"Settings", GoToSettings},
-		{"Exit", CloseGame}
-	};
-	const std::pair<std::string, UIEvents> SETTINGS_ITEMS[] = {
-		{"Sound", SetSound},
-		{"Music", SetMusic},
-		{"Back", GoBack}
-	};
-	const std::pair<std::string, UIEvents> DIFFICULTY_LEVEL_ITEMS[] = {
-		{"Easy", SetEasyDifficulty},
-		{"Heavier than simple", SetNotEasyDifficulty},
-		{"Medium", SetMediumDifficulty},
-		{"Heavier than middle", SetNotMediumDifficulty},
-		{"Hard", SetHardDifficulty},
-		{"Back", GoBack}
-	};
-	const std::pair<std::string, UIEvents> POP_PAUSE_ITEMS[] = {
-		{"Resume game", GoBack},
-		{"In main menu", InMainMenu}
-	};
-	const std::pair<std::string, UIEvents> GAME_OVER_ITEMS[] = {
-		{"In main menu", InMainMenu},
-		{"Exit", CloseGame}
-	};
-	const std::pair <std::string, UIEvents> POP_MENU_WITH_CHOICE[] = {
-		{ "Yes", AcceptSubMenu},
-		{"NO", GoBack}
-	};
-	const std::pair <std::string, UIEvents> POP_MENU_ONE_ITEM[] = {
-		{"Back", GoBack}
-	};
-	const std::map<MenuStates, std::string> MENU_TITLES = {
-		{MenuStates::MainMenu, "Snake"},
-		{Settings, "Settings"},
-		{DifficultyLevel, "Difficulty level"},
-		{SetName, "Enter name"},
-		{Pause, "Pause" },
-		{GameOver,  "Game over"}
-	};
 
 	const std::string OPPONENTS_NAMES_ITEMS[] = { "Dave", "Carol", "Bob", "Alice" };
 	const std::string PLAYER_NAME = "Player";
@@ -106,12 +76,15 @@ namespace Snake
 	// Game config
 	const int SCREEN_WIDTH = 800;
 	const int SCREEN_HEIGHT = 600;
-	const float INITIAL_STEP_TIME = 0.3f; 
+	const float INITIAL_BALL_SPEED = 400.0f; 
 	const float SPETIAL_APPLE_TIME = 20.0f;
+	const float BALL_SIZE = 35.0f;
+	const float BASE_SEGMENT_SIZE = 35.0f;
+	const float BASE_REBOUND_MAX_ANGLE = 80.0f;
 	const float CELL_SIZE = 20.0f;
 	const int TEXT_SIZE = 24;
 	const int MAX_OPPONENTS_SCORE = 50;
-	const int SNAKE_START_SIZE = 5;
+	const int BASE_START_SIZE = 3;
 	const int PENALTY_STEPS = 20;
 	const float START_DELAY = 3.0f;
 

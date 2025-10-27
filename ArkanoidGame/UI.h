@@ -1,74 +1,125 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include <stack>
 #include "Config.h"
 #include "Math.h"
+#include <stack>
 
-namespace Snake
+namespace Arkanoid
 {
+
+	class Game;
 
 	struct ParticipantString
 	{
 		std::string participant = "player";
 		int score = 0;
-		sf::Text listText;
 	};
 
 	struct MenuStateInfo
 	{
 		MenuStates state;
-		const std::pair<std::string, UIEvents>* menuItems;
+		MenuItemsList menuActiveItems;
+		std::vector<std::string> menuPassiveItems;
 
 		int pointsCount = 0;
 		int previewPointer = 0;
 	};
 
-	struct UI
+	enum MenuType
 	{
-		sf::Vector2f position;
-		Direction direction = Direction::Right;
-		sf::Sprite mainMenuSprite;
-
-		sf::Text gameText;
-		sf::Text timeInGameText;
-		sf::Text pauseText;
-		sf::Text menuTitleText;
-		sf::Text menuPointsTexts[MENU_POINTS_MAX_SIZE];
-		sf::Text popMenuText[POP_MENU_POINTS_MAX_SIZE];
-		sf::Text nameInputText;
-		std::map<int, ParticipantString> recordListText;
-
-		sf::RectangleShape checkboxesFraims[MENU_POINTS_MAX_SIZE];
-		sf::RectangleShape checkboxes[MENU_POINTS_MAX_SIZE];
-		sf::RectangleShape popUpBackground;
-
-		std::stack<MenuStateInfo> menuStack;
-		int menuPointer = 0;
-		bool drawPopUpMenu = false;
-		UIEvents popMenuAction;
-		std::string inputString;
+		StartMenu = 0,
+		PauseMenu,
+		AfterDeathMenu,
+		RecordListMenu,
+		AcceptMenu,
+		EnterNammeMenu
 	};
 
-	const float CHECKBOX_SIZE = 25.0f;
-	const float SUB_MENU_INDENTATION = SCREEN_WIDTH * 0.6f;
+	class Menu
+	{
+	public:
+		Menu(MenuType type);
+		~Menu();
 
-	struct Game;
+		void SwitchMenuItem(bool down);
+		void GoBack();
+		std::stack<MenuStateInfo> GetStack();
+		void AddMenuStackItem(MenuStateInfo menuItem);
+		void RemoveMenuStackItem();
+		int GetMenuPointer();
+		void SetMenuPointer(int pointer);
+		std::map<MenuStates, MenuItemsList> GetMenuActiveItemList();
+		std::map<MenuStates, std::vector<std::string>> GetMenuPassiveItemList();
+	private:
+		sf::Text m_menuTitleText;
+		sf::Font m_font;
+		std::vector<sf::Text> m_menuItemsText;
+		std::vector<MenuItem> m_menuItems;
+		std::stack<MenuStateInfo> m_menuStack;
+		sf::RectangleShape m_checkboxFraim;
+		sf::RectangleShape m_checkbox;
+		int m_menuPointer = 0;
+		std::map<MenuStates, MenuItemsList> m_menuActiveItemsList;
+		std::map<MenuStates, std::vector<std::string>> m_menuPassiveItemsList;
 
-	void InitSprite(sf::Sprite& sprite, const sf::Texture& texture, float heightMulty, float widthMulty);
-	void InitShape(sf::RectangleShape& shape, float shapeSizeX, float shapeSizeY, float sizeMulty, const sf::Color& color, float height, float width);
-	void InitText(sf::Text& text, const sf::Font& font, const std::string title, const sf::Color& color, const float height, const float width);
-	void InitRecordsList(Game& game);
-	void RefreshRecordList(Game& game);
-	bool IsSetNewRecord(Game& game);
+		sf::Sprite m_mainMenuSprite;
 
-	void InitUI(UI& ui, const Game& game);
-	void DrawMainMenu(Game& game, sf::RenderWindow& window);
-	void DrawPauseMenu(Game& game, sf::RenderWindow& window);
-	void DrawGameOverMenu(Game& game, sf::RenderWindow& window);
-	void DrawGameUI(Game& game, sf::RenderWindow& window);
+	};
 
-	void SetStringInText(sf::Text& text, std::string string);
-	void SetShapeColor(sf::RectangleShape& shape, const sf::Color& color);
-	void SetTextColor(sf::Text& text, const sf::Color& color);
+	class UI
+	{
+	public:
+
+		static UI& GetInstance()
+		{
+			static UI ui;
+			return ui;
+		}
+
+		void DrawMenu(sf::RenderWindow& window);
+		void InitSprite(sf::Sprite& sprite, const sf::Texture& texture, float heightMulty, float widthMulty);
+		void InitShape(sf::RectangleShape& shape, float shapeSizeX, float shapeSizeY, float sizeMulty, const sf::Color& color, float height, float width);
+		void InitText(sf::Text& text, const sf::Font& font, const std::string title, const sf::Color& color, const float height, const float width);
+		void InitRecordsList();
+		void RefreshRecordList(Game& game);
+		std::map<int, ParticipantString> GetRecordList();
+		bool IsSetNewRecord(Game& game);
+
+		void DrawGameUI(Game& game, sf::RenderWindow& window);
+		sf::Font GetFont();
+		void SetStringInText(sf::Text& text, std::string string);
+		void SetShapeColor(sf::RectangleShape& shape, const sf::Color& color);
+		void SetTextColor(sf::Text& text, const sf::Color& color);
+		void CreateMenu(MenuType menuType);
+		void RemoveMenu(Menu* menu);
+		std::vector<Menu*> GetMenu();
+
+	private:
+
+		UI();
+		~UI();
+
+		UI(const UI&) = delete;
+		UI& operator = (UI const&) = delete;
+
+		const float CHECKBOX_SIZE = 25.0f;
+		const float SUB_MENU_INDENTATION = SCREEN_WIDTH * 0.6f;
+		const Position2D m_MENU_ITEMS_INDETATION = { SCREEN_WIDTH * 0.7f, 100.0f };
+		const Position2D m_MENU_CHECKBOX_INDETATION = { SCREEN_WIDTH - 50.0f, 110.0f };
+		const float MENU_INDENTATION_OFFSET = 120.0f;
+
+		std::vector<Menu*> m_currentMenuList;
+
+		sf::Font m_font;
+		sf::Texture m_mainMenueTexture;
+		sf::Sprite m_mainMenuSprite;
+
+		sf::Text m_gameText;
+		sf::Text m_nameInputText;
+		std::map<int, ParticipantString> m_recordListText;
+
+		bool m_drawPopUpMenu = false;
+		std::string m_inputString = "";
+	};
 }

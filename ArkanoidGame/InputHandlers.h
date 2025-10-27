@@ -1,12 +1,29 @@
 #pragma once
 #include "SFML/Graphics.hpp"
 
-namespace Snake
+namespace Arkanoid
 {
-	struct Game;
+	class Game;
 
-	void HandleInputInGame(Game& game);
-	bool HandleInputOnGameEnded(Game& game, bool isAllKeysRealised, sf::Event event);
-	bool HandlerInputMenu(Game& game, bool isAllKeysRealised);
-	bool HandlerInputPause(Game& game, bool isAllKeysRealised);
+	class InputHandler
+	{
+	public:
+
+		static InputHandler& GetInstance()
+		{
+			static InputHandler inputHandler;
+			return inputHandler;
+		}
+
+		void HandleInputInGame(float position);
+		bool HandleInputOnGameEnded(Game& game, bool isAllKeysRealised, sf::Event event);
+		bool HandlerInputMenu(bool isAllKeysRealised);
+
+	private:
+		InputHandler() {}
+		~InputHandler() {}
+
+		InputHandler(InputHandler const&) = delete;
+		InputHandler& operator = (InputHandler const&) = delete;
+	};
 }

@@ -2,50 +2,37 @@
 #include "Math.h"
 #include "Game.h"
 
-namespace Snake
+namespace Arkanoid
 {
 	//------------------------------------------------------------------------------------------------------------
-	void HandleInputInGame(Game& game)
+	void InputHandler::HandleInputInGame(float position)
 	{
 		// Change player direction
-		if (sf::Keyboard::isKeyPressed(RIGHT_DIRECTION) )
+		if (position > 0 && position < SCREEN_WIDTH)
 		{
-			SetSnakeDirection(game, Direction::Right);
+			Base::GetInstance().RefreshBasePosition(position);
 		}
-		else if (sf::Keyboard::isKeyPressed(UP_DIRECTION) )
+		if (sf::Keyboard::isKeyPressed(PAUSE))
 		{
-			SetSnakeDirection(game, Direction::Up);
-		}
-		else if (sf::Keyboard::isKeyPressed(LEFT_DIRECTION) )
-		{
-			SetSnakeDirection(game, Direction::Left);
-		}
-		else if (sf::Keyboard::isKeyPressed(DOWN_DIRECTION) )
-		{
-			SetSnakeDirection(game, Direction::Down);
-		}
-		else if (sf::Keyboard::isKeyPressed(PAUSE))
-		{
-			game.ui.menuStack.push({ Pause, POP_PAUSE_ITEMS, sizeof(POP_PAUSE_ITEMS) / sizeof(POP_PAUSE_ITEMS[0]), 0 });
-			game.ui.menuPointer = 0;
-			game.state = State::Paused;
+			UI::GetInstance().CreateMenu(MenuType::PauseMenu);
+			Game::GetInstance().SetState(State::Paused);
 		}
 	}
 	//------------------------------------------------------------------------------------------------------------
 	bool HandleInputOnGameEnded(Game& game, bool isAllKeysRealised, sf::Event event)
 	{
-		ParticipantString nameText;
+		/*ParticipantString nameText;
 
 		if (!isAllKeysRealised)
 		{
-			if (sf::Keyboard::isKeyPressed(DOWN_DIRECTION) && game.ui.menuPointer < (game.ui.menuStack.top().pointsCount - 1))
+			if (sf::Keyboard::isKeyPressed(DOWN_DIRECTION) )
 			{
-				++game.ui.menuPointer;
+				UI::GetInstance().GetMenu()->SwitchMenuItem(true);
 				return true;
 			}
-			else if (sf::Keyboard::isKeyPressed(UP_DIRECTION) && game.ui.menuPointer > 0)
+			else if (sf::Keyboard::isKeyPressed(UP_DIRECTION) )
 			{
-				--game.ui.menuPointer;
+				UI::GetInstance().GetMenu()->SwitchMenuItem(false);
 				return true;
 			}
 			else if (sf::Keyboard::isKeyPressed(ENTER))
@@ -105,169 +92,125 @@ namespace Snake
 				return true;
 			}
 		}
+		return false;*/
 		return false;
 	}
 	//------------------------------------------------------------------------------------------------------------
-	bool HandlerInputMenu(Game& game, bool isAllKeysRealised)
+	bool InputHandler::HandlerInputMenu(bool isAllKeysRealised)
 	{
+		Menu* currentMenu = UI::GetInstance().GetMenu()[UI::GetInstance().GetMenu().size() - 1];
+
 		if (!isAllKeysRealised)
 		{
-			if (sf::Keyboard::isKeyPressed(DOWN_DIRECTION) && game.ui.menuPointer < (game.ui.menuStack.top().pointsCount - 1 ) )
+			if (sf::Keyboard::isKeyPressed(DOWN_DIRECTION) )
 			{
-				++game.ui.menuPointer;
+				currentMenu->SwitchMenuItem(true);
 				return true;
 			}
-			else if (sf::Keyboard::isKeyPressed(UP_DIRECTION) && game.ui.menuPointer > 0)
+			else if (sf::Keyboard::isKeyPressed(UP_DIRECTION) )
 			{
-				--game.ui.menuPointer;
+				currentMenu->SwitchMenuItem(false);
 				return true;
 			}
-			else if (sf::Keyboard::isKeyPressed(GO_BACK) && game.ui.menuStack.size() > 1)
+			else if (sf::Keyboard::isKeyPressed(GO_BACK) )
 			{
-				game.ui.menuPointer = game.ui.menuStack.top().previewPointer;
-				game.ui.drawPopUpMenu = false;
-				game.ui.menuStack.pop();
+				currentMenu->GoBack();
 				return true;
 			}
 			else if (sf::Keyboard::isKeyPressed(ENTER))
 			{
-				switch (game.ui.menuStack.top().menuItems[game.ui.menuPointer].second)
+				switch (currentMenu->GetStack().top().menuActiveItems.items[currentMenu->GetMenuPointer()].event)
 				{
 				case GameStart:
 				{
-					StartGame(game);
-					StopSound(game.audio.intro);
+					Game::GetInstance().StartGame();
+					Audio::GetInstance().StopSound(SoundFile::IntroSound);
 					break;
 				}
 				case CloseGame:
 				{
-					game.ui.popMenuAction = game.ui.menuStack.top().menuItems[game.ui.menuPointer].second;
-					game.ui.menuStack.push({ game.ui.menuStack.top().state, POP_MENU_WITH_CHOICE, sizeof(POP_MENU_WITH_CHOICE) / sizeof(POP_MENU_WITH_CHOICE[0] ),
-						game.ui.menuPointer } );
-
-					game.ui.menuPointer = 0;
-					game.ui.drawPopUpMenu = true;
+					UI::GetInstance().CreateMenu(MenuType::AcceptMenu);
 					break;
 				}
 				case GoToDifficultyLevel:
 				{
-					game.ui.menuStack.push({ DifficultyLevel, DIFFICULTY_LEVEL_ITEMS, sizeof(DIFFICULTY_LEVEL_ITEMS) / sizeof(DIFFICULTY_LEVEL_ITEMS[0]),
-						game.ui.menuPointer } );
+					currentMenu->AddMenuStackItem({ MenuStates::DifficultyLevel, currentMenu->GetMenuActiveItemList().find(MenuStates::DifficultyLevel)->second, currentMenu->GetMenuPassiveItemList().find(MenuStates::DifficultyLevel)->second, 
+						int(currentMenu->GetMenuActiveItemList().find(MenuStates::DifficultyLevel)->second.items.size()),  currentMenu->GetMenuPointer() });
 
-					game.ui.menuPointer = 0;
+					currentMenu->SetMenuPointer(0);
 					break;
 				}
 				case OpenRecordList:
 				{
-					game.ui.popMenuAction = game.ui.menuStack.top().menuItems[game.ui.menuPointer].second;
-					game.ui.menuStack.push({ game.ui.menuStack.top().state, POP_MENU_ONE_ITEM, sizeof(POP_MENU_ONE_ITEM) / sizeof(POP_MENU_ONE_ITEM[0]),
-						game.ui.menuPointer });
-
-					game.ui.menuPointer = 0;
-					game.ui.drawPopUpMenu = true;
+					UI::GetInstance().CreateMenu(MenuType::RecordListMenu);
 					break;
 				}
 				case GoToSettings:
 				{
-					game.ui.menuStack.push({ Settings,  SETTINGS_ITEMS, sizeof(SETTINGS_ITEMS) / sizeof(SETTINGS_ITEMS[0]), game.ui.menuPointer });
-					game.ui.menuPointer = 0;
+					currentMenu->AddMenuStackItem({ currentMenu->GetStack().top().state, currentMenu->GetMenuActiveItemList().find(MenuStates::Settings)->second, currentMenu->GetMenuPassiveItemList().find(MenuStates::Settings)->second, 
+						int(currentMenu->GetMenuActiveItemList().find(MenuStates::Settings)->second.items.size()), currentMenu->GetMenuPointer() });
+
+					currentMenu->SetMenuPointer(0);
 					break;
 				}
 				case SetSound:
 				{
-					ChangeGameSettings(game, SettingsMode::SoundOn);
+					Game::GetInstance().ChangeGameSettings(SettingsMode::SoundOn);
 					break;
 				}
 				case SetMusic:
 				{
-					ChangeGameSettings(game, SettingsMode::MusicOn);
+					Game::GetInstance().ChangeGameSettings(SettingsMode::MusicOn);
 					break;
 				}
 				case SetEasyDifficulty:
 				{
-					ChangeGameDifficulty(game, Easy);
+					Game::GetInstance().ChangeGameDifficulty(GameDifficultyLevel::Easy);
 					break;
 				}
 				case SetNotEasyDifficulty:
 				{
-					ChangeGameDifficulty(game, NotEasy);
+					Game::GetInstance().ChangeGameDifficulty(GameDifficultyLevel::NotEasy);
 					break;
 				}
 				case SetMediumDifficulty:
 				{
-					ChangeGameDifficulty(game, Medium);
+					Game::GetInstance().ChangeGameDifficulty(GameDifficultyLevel::Medium);
 					break;
 				}
 				case SetNotMediumDifficulty:
 				{
-					ChangeGameDifficulty(game, NotMedium);
+					Game::GetInstance().ChangeGameDifficulty(GameDifficultyLevel::NotMedium);
 					break;
 				}
 				case SetHardDifficulty:
 				{
-					ChangeGameDifficulty(game, Hard);
+					Game::GetInstance().ChangeGameDifficulty(GameDifficultyLevel::Hard);
 					break;
 				}
 				case AcceptSubMenu:
 				{
-					if (game.ui.drawPopUpMenu && game.ui.popMenuAction == CloseGame)
+					Menu* menu = UI::GetInstance().GetMenu()[0];
+					switch (UI::GetInstance().GetMenu()[0]->GetStack().top().menuActiveItems.items[UI::GetInstance().GetMenu()[0]->GetMenuPointer()].event)
 					{
-						game.state = State::ExitGame;
-						game.ui.menuPointer = game.ui.menuStack.top().previewPointer;
+					case CloseGame:
+					{
+						Game::GetInstance().SetState(State::ExitGame);
 					}
+					}
+					break;
 				}
 				case GoBack:
 				{
-					game.ui.menuPointer = game.ui.menuStack.top().previewPointer;
-					game.ui.drawPopUpMenu = false;
-					game.ui.menuStack.pop();
-
-					break;
-				}
-				case ClosePopUpMenu:
-				{
-					game.ui.menuStack.push({ Settings,  SETTINGS_ITEMS, sizeof(SETTINGS_ITEMS) / sizeof(SETTINGS_ITEMS[0]), game.ui.menuPointer });
-					game.ui.menuPointer = 0;
-					game.ui.drawPopUpMenu = true;
-					break;
-				}
-				}
-				return true;
-			}
-		}
-		return false;
-	}
-	//------------------------------------------------------------------------------------------------------------
-	bool HandlerInputPause(Game& game, bool isAllKeysRealised)
-	{
-		if (!isAllKeysRealised)
-		{
-			if (sf::Keyboard::isKeyPressed(DOWN_DIRECTION) && game.ui.menuPointer < (game.ui.menuStack.top().pointsCount - 1))
-			{
-				++game.ui.menuPointer;
-				return true;
-			}
-			else if (sf::Keyboard::isKeyPressed(UP_DIRECTION) && game.ui.menuPointer > 0)
-			{
-				--game.ui.menuPointer;
-				return true;
-			}
-			else if (sf::Keyboard::isKeyPressed(ENTER))
-			{
-				switch (game.ui.menuStack.top().menuItems[game.ui.menuPointer].second)
-				{
-				case GoBack:
-				{
-					game.ui.menuPointer = 0;
-					game.ui.menuStack.pop();
-					game.state = State::InProgress;
-					break;
-				}
-				case InMainMenu:
-				{
-					game.ui.menuPointer = 0;
-					game.ui.menuStack.pop();
-					game.state = State::MainMenu;
+					if (currentMenu->GetStack().size() > 1)
+					{
+						currentMenu->SetMenuPointer(currentMenu->GetStack().top().previewPointer);
+						currentMenu->RemoveMenuStackItem();
+					}
+					else
+					{
+						UI::GetInstance().RemoveMenu(currentMenu);
+					}
 					break;
 				}
 				}

@@ -1,79 +1,86 @@
 #include "Game.h"
-#include "Grid.h"
+#include "GridManager.h"
 
-namespace Snake
+namespace Arkanoid
 {
-	void InitGrid(Game& game)
+	//-----------------------------------------------------------------------------------------------------------
+	GridManager::GridManager()
 	{
-		game.grid.maxIndex = int(SCREEN_WIDTH / CELL_SIZE) + int(SCREEN_HEIGHT / CELL_SIZE) * 1000;
-		int xCount = GetXCoordFromIndex(game.grid.maxIndex);
-		int yCount = GetYCoordFromIndex(game.grid.maxIndex);
+		m_maxIndex = int(SCREEN_WIDTH / CELL_SIZE) + int(SCREEN_HEIGHT / CELL_SIZE) * 1000;
+		int xCount = GetXCoordFromIndex(m_maxIndex);
+		int yCount = GetYCoordFromIndex(m_maxIndex);
 
 		for (int x = 0; x < xCount; x++)
 		{
 			for (int y = 0; y < yCount; y++)
 			{
-				game.grid.indexLocationMap[y * Y_MULTY + x] = { float(x) * CELL_SIZE + CELL_SIZE* 0.5f, float(y) * CELL_SIZE + CELL_SIZE * 0.5f };
+				m_indexLocationMap[y * m_Y_MULTY + x] = { float(x) * CELL_SIZE + CELL_SIZE * 0.5f, float(y) * CELL_SIZE + CELL_SIZE * 0.5f };
 			}
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	Position2D GetPositionFromIndex(Game& game, int index)
+	GridManager::~GridManager()
 	{
-		return game.grid.indexLocationMap.find(index)->second;
+		m_indexLocationMap.clear();
+		m_indexEventMap.clear();
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	bool AddIndexToEventMap(Game& game, int index, IndexEvents event)
+	Position2D GridManager::GetPositionFromIndex(Game& game, int index)
 	{
-		if (!game.grid.indexEventMap.count(index) )
+		return m_indexLocationMap.find(index)->second;
+	}
+	//-----------------------------------------------------------------------------------------------------------
+	bool GridManager::AddIndexToEventMap(Game& game, int index, IndexEvents event)
+	{
+		if (!m_indexEventMap.count(index) )
 		{
-			game.grid.indexEventMap[index] = event;
+			m_indexEventMap[index] = event;
 			return true;
 		}
 		return false;
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	bool RemoveIndexToEventMap(Game& game, int index)
+	bool GridManager::RemoveIndexToEventMap(Game& game, int index)
 	{
-		if (game.grid.indexEventMap.count(index) )
+		if (m_indexEventMap.count(index) )
 		{
-			game.grid.indexEventMap.erase(index);
+			m_indexEventMap.erase(index);
 			return true;
 		}
 		return false;
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	void CleareEventMap(Game& game)
+	void GridManager::CleareEventMap()
 	{
-		game.grid.indexEventMap.clear();
+		m_indexEventMap.clear();
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	IndexEvents GetEventMapValue(Game& game, int index)
+	IndexEvents GridManager::GetEventMapValue(Game& game, int index)
 	{
-		return game.grid.indexEventMap.find(index)->second;
+		return m_indexEventMap.find(index)->second;
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	bool CheckIndexForValid(Game& game, int index)
+	bool GridManager::CheckIndexForValid(Game& game, int index)
 	{
-		return game.grid.indexLocationMap.count(index);
+		return m_indexLocationMap.count(index);
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	bool CheckIndexForFree(Game& game, int index)
+	bool GridManager::CheckIndexForFree(Game& game, int index)
 	{
-		return !game.grid.indexEventMap.count(index);
+		return !m_indexEventMap.count(index);
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	int GetXCoordFromIndex(int index)
+	int GridManager::GetXCoordFromIndex(int index)
 	{
-		return index - index / Y_MULTY * Y_MULTY;
+		return index - index / m_Y_MULTY * m_Y_MULTY;
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	int GetYCoordFromIndex(int index)
+	int GridManager::GetYCoordFromIndex(int index)
 	{
-		return index / Y_MULTY;
+		return index / m_Y_MULTY;
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	int GetNewIndexForDirection(Direction direction, int index, bool forwardMove)
+	int GridManager::GetNewIndexForDirection(Direction direction, int index, bool forwardMove)
 	{
 		switch (direction)
 		{
@@ -128,14 +135,14 @@ namespace Snake
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------
-	int GetRandomIndex(int maxIndex)
+	int GridManager::GetRandomIndex()
 	{
 		int indexX;
 		int indexY;
-		indexX = rand() % GetXCoordFromIndex(maxIndex);
-		indexY = rand() % GetYCoordFromIndex(maxIndex);
+		indexX = rand() % GetXCoordFromIndex(m_maxIndex);
+		indexY = rand() % GetYCoordFromIndex(m_maxIndex);
 		
-		return indexY * Y_MULTY + indexX;
+		return indexY * m_Y_MULTY + indexX;
 
 	}
 

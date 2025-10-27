@@ -158,25 +158,27 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Apple.cpp" />
+    <ClCompile Include="Ball.cpp" />
+    <ClCompile Include="Block.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameMain.cpp" />
-    <ClCompile Include="Grid.cpp" />
+    <ClCompile Include="GridManager.cpp" />
     <ClCompile Include="InputHandlers.cpp" />
     <ClCompile Include="Math.cpp" />
-    <ClCompile Include="Player.cpp" />
+    <ClCompile Include="Base.cpp" />
     <ClCompile Include="Rock.cpp" />
     <ClCompile Include="Sound.cpp" />
     <ClCompile Include="UI.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Apple.h" />
+    <ClInclude Include="Ball.h" />
+    <ClInclude Include="Block.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="Game.h" />
-    <ClInclude Include="Grid.h" />
+    <ClInclude Include="GridManager.h" />
     <ClInclude Include="InputHandlers.h" />
     <ClInclude Include="Math.h" />
-    <ClInclude Include="Player.h" />
+    <ClInclude Include="Base.h" />
     <ClInclude Include="Rock.h" />
     <ClInclude Include="Sound.h" />
     <ClInclude Include="UI.h" />
