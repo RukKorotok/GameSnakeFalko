@@ -48,6 +48,15 @@ namespace Arkanoid
 			};
 			m_menuPassiveItemsList[MenuStates::DifficultyLevel] = {};
 
+			m_menuActiveItemsList[MenuStates::Settings] = { {"Difficulty level"},
+				{
+					{MenuEvents::SetSound, "Sound", true},
+					{MenuEvents::SetMusic, "Music", true},
+					{MenuEvents::GoBack, "Back", false}
+				}
+			};
+			m_menuPassiveItemsList[MenuStates::Settings] = {};
+
 			break;
 		}
 		case MenuType::PauseMenu:
